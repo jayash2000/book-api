@@ -1,0 +1,64 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String @id @default(uuid()) @db.Uuid
+  name         String
+  email        String @unique
+  passwordHash String
+
+  borrowings Borrowings[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+model Book {
+  id     String  @id @default(uuid()) @db.Uuid
+  title  String
+  author String
+  isbn   String? @unique
+
+  borrowings Borrowings[]
+
+  totalCopies     Int @default(1)
+  availableCopies Int @default(1)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([title])
+  @@index([author])
+  @@map("books")
+}
+
+model Borrowings {
+  id String @id @default(uuid()) @db.Uuid
+
+  userId String @db.Uuid
+  bookId String @db.Uuid
+
+  borrowedAt DateTime  @default(now())
+  dueAt      DateTime
+  returnedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+  book Book @relation(fields: [bookId], references: [id], onDelete: Restrict)
+
+  @@index([userId, borrowedAt])
+  @@index([bookId, returnedAt])
+  @@map("borrowings")
+}
