@@ -12,4 +12,8 @@ export const logger = pino({
           },
         }
       : undefined,
+  redact: {
+    paths: ['req.headers.authorization', 'req.headers.cookie'],
+    censor: '[REDACTED]',
+  },
 });
