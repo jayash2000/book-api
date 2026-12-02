@@ -2,7 +2,11 @@ import type { NextFunction, Request, Response } from 'express';
 
 import z from 'zod';
 
-import { borrowBookSchema, borrowIdSchema } from '../schemas/borrowing.schema';
+import {
+  borrowBookSchema,
+  borrowIdSchema,
+  idempotencyKeySchema,
+} from '../schemas/borrowing.schema';
 
 import * as borrowingService from '../services/borrowing.service';
 
@@ -16,26 +20,38 @@ export async function borrow(req: Request, res: Response, next: NextFunction) {
       });
     }
 
-    const parsed = borrowBookSchema.safeParse(req.body);
+    const parsedBody = borrowBookSchema.safeParse(req.body);
 
-    if (!parsed.success) {
+    if (!parsedBody.success) {
       return res.status(400).json({
         error: {
           message: 'Invalid borrowing request',
-          details: z.treeifyError(parsed.error),
+          details: z.treeifyError(parsedBody.error),
         },
       });
     }
 
-    const borrowing = await borrowingService.borrowBook(
-      req.auth.userId,
-      parsed.data.bookId,
+    const parsedKey = idempotencyKeySchema.safeParse(
+      req.get('Idempotency-Key'),
     );
 
-    return res.status(200).json({
-      message: `You've borrowed ${borrowing.book.title}`,
-      data: borrowing,
-    });
+    if (!parsedKey.success) {
+      return res.status(400).json({
+        error: {
+          message: 'A valid UUID Idempotency-Key header is required',
+        },
+      });
+    }
+
+    const result = await borrowingService.borrowBook(
+      req.auth.userId,
+      parsedBody.data.bookId,
+      parsedKey.data,
+    );
+
+    res.setHeader('Idempotency-Replayed', String(result.replayed));
+
+    return res.status(200).json(result.body);
   } catch (error) {
     next(error);
   }

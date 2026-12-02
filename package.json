@@ -8,7 +8,8 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
-    "contract:emit": "prisma contract emit"
+    "contract:emit": "prisma contract emit",
+    "cleanup:idempotency": "tsx scripts/cleanup-idempotency-keys.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",

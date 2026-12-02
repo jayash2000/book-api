@@ -6,4 +6,6 @@ export const borrowBookSchema = z.strictObject({
 
 export const borrowIdSchema = z.uuid();
 
+export const idempotencyKeySchema = z.uuid();
+
 export type BorrowInput = z.infer<typeof borrowBookSchema>;
