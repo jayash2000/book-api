@@ -1,0 +1,15 @@
+services:
+  redis:
+    image: redis
+    container_name: book-api-redis
+    restart: unless-stopped
+    
+    ports: 
+    - '127.0.0.1:6379:6379'
+
+    volumes:
+    - book-api-redis-data:/data
+
+    command: redis-server --appendonly yes
+volumes:
+  book-api-redis-data:
