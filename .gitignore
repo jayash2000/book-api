@@ -2,6 +2,7 @@ node_modules/
 dist/
 .env
 *.log
+*.bash
 /generated/prisma
 .agents/*
 .claude/*

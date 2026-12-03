@@ -6,6 +6,7 @@ import { logger } from './utils/logger.js';
 
 import { errorHandler } from './middlewares/error.middleware.js';
 import { notFoundHandler } from './middlewares/not-found.middleware.js';
+import { apiLimiter } from './middlewares/rate-limit.middleware.js';
 
 const app = express();
 
@@ -16,7 +17,7 @@ app.use(express.json());
 app.use(pinoHttp({ logger }));
 
 // API routes
-app.use('/api/v1', apiRoutes);
+app.use('/api/v1', apiLimiter, apiRoutes);
 
 // Handling unknown routes
 app.use(notFoundHandler);
